@@ -63,7 +63,7 @@ h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;
  <div class="race-foot"><span>● LIVE RACE</span><span>LONG DISTANCE • FIRST TO FINISH WINS</span></div>
 </section>
 <div class="controls">
- <button class="tap" id="tap" type="button">TAP TO ACCELERATE <small>KEEP TAPPING • DON'T LET UP</small></button>
+ <button class="tap" id="tap" type="button">TAP TO ACCELERATE <small>STEADY RHYTHM • AVOID OVERHEATING</small></button>
  <button class="secondary" id="restart" type="button">↻<br>RESET</button>
 </div>
 <div class="message" id="message" role="status">Tap the green button to launch your car.</div>
@@ -86,19 +86,37 @@ h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;
  ];
  const colors=['#c7ff42','#ff624d','#5cb8ff','#c18bff','#ffbd4a'];
  cars.forEach((el,i)=>{el.innerHTML='<svg viewBox="0 0 120 48" aria-hidden="true"><ellipse cx="60" cy="41" rx="48" ry="5" fill="#000" opacity=".38"/><g fill="'+colors[i]+'" stroke="#10151d" stroke-width="2" stroke-linejoin="round">'+models[i]+'</g><path d="M16 32 28 32 M96 32 110 32" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="31" cy="36" r="8" fill="#10151d"/><circle cx="31" cy="36" r="3.5" fill="#9aa5b5"/><circle cx="93" cy="36" r="8" fill="#10151d"/><circle cx="93" cy="36" r="3.5" fill="#9aa5b5"/></svg>';});
- const player={pos:0,speed:0};const rivals=[0,0,0,0];let started=false,ended=false,last=0,frame=0,raf=0;
+ const player={pos:0,speed:0};const rivals=[0,0,0,0];let started=false,ended=false,last=0,frame=0,raf=0,lastTap=0,tapHeat=0;
  const track=document.getElementById('track'),tap=document.getElementById('tap'),speedEl=document.getElementById('speed'),positionEl=document.getElementById('position'),progressEl=document.getElementById('progress'),statusEl=document.getElementById('status'),messageEl=document.getElementById('message');
  const max=()=>Math.max(0,track.clientWidth-124);
  function render(){const m=max();cars[0].style.left=(8+player.pos*m)+'px';rivals.forEach((p,i)=>cars[i+1].style.left=(8+p*m)+'px');speedEl.innerHTML=Math.round(player.speed*220)+' <small style="display:inline;color:#9aa5b5;font-size:10px">KM/H</small>';let rank=1+rivals.filter(p=>p>player.pos).length;positionEl.innerHTML=rank+'<span style="font-size:12px;color:#9aa5b5"> / 5</span>';progressEl.textContent=Math.floor(player.pos*100)+'%';}
- function reset(){cancelAnimationFrame(raf);player.pos=0;player.speed=0;rivals.fill(0);started=false;ended=false;last=0;frame=0;statusEl.textContent='WAITING FOR YOU';messageEl.textContent='Tap the green button to launch your car.';tap.disabled=false;tap.classList.remove('pressed');render();}
+ function reset(){cancelAnimationFrame(raf);player.pos=0;player.speed=0;rivals.fill(0);started=false;ended=false;last=0;frame=0;lastTap=0;tapHeat=0;statusEl.textContent='WAITING FOR YOU';messageEl.textContent='Tap in a steady rhythm. Mashing too fast overheats your engine.';tap.disabled=false;tap.classList.remove('pressed');render();}
  function finish(won){ended=true;started=false;statusEl.textContent='RACE COMPLETE';messageEl.textContent=won?'🏆 YOU WON THE RACE!':'PHOTO FINISH! A rival got there first.';tap.disabled=true;tap.classList.remove('pressed');}
  function tick(t){if(!started||ended)return;let dt=Math.min((t-last)/1000,.05);last=t;frame+=dt;
   // AI racers use slightly different pace curves so every race has different leaders.
   rivals.forEach((p,i)=>{let pace=[.035,.040,.033,.038][i];let burst=(Math.sin(frame*(.75+i*.17)+i*2.3)+1 )*.007;let surge=Math.random()<.012?Math.random()*.018:0;rivals[i]=Math.min(1,p+(pace+burst+surge)*dt);});
-  player.pos=Math.min(1,player.pos+player.speed*dt*.38);player.speed=Math.max(.12,player.speed-.018*dt);
+  player.pos=Math.min(1,player.pos+player.speed*dt*.38);player.speed=Math.max(0,player.speed-.055*dt);tapHeat=Math.max(0,tapHeat-.28*dt);
   render();if(player.pos>=1||Math.max(...rivals)>=1){finish(player.pos>=Math.max(...rivals));return;}raf=requestAnimationFrame(tick);
  }
- function accelerate(){if(ended)return;if(!started){started=true;last=performance.now();statusEl.textContent='RACING';messageEl.textContent='Keep tapping! Build your speed.';raf=requestAnimationFrame(tick);}player.speed=Math.min(.8,player.speed+.075);player.pos=Math.min(1,player.pos+.0015);render();}
+ function accelerate(){
+  if(ended)return;
+  const now=performance.now();
+  if(now-lastTap<170)return;
+  const gap=lastTap?now-lastTap:999;
+  lastTap=now;
+  if(gap<260)tapHeat=Math.min(1,tapHeat+.24);
+  else tapHeat=Math.max(0,tapHeat-.12);
+  if(tapHeat>=.72){
+   messageEl.textContent='🔥 ENGINE OVERHEATED! Slow your tapping to cool it down.';
+   player.speed=Math.max(0,player.speed-.045);
+  }else{
+   if(!started){started=true;last=now;statusEl.textContent='RACING';raf=requestAnimationFrame(tick);}
+   player.speed=Math.min(.68,player.speed+.052);
+   player.pos=Math.min(1,player.pos+.0008);
+   messageEl.textContent=tapHeat>.4?'Careful! Engine temperature is rising.':'Find a steady tapping rhythm to build speed.';
+  }
+  render();
+}
  tap.addEventListener('pointerdown',e=>{e.preventDefault();tap.classList.add('pressed');accelerate();});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>tap.addEventListener(ev,()=>tap.classList.remove('pressed')));
  tap.addEventListener('click',e=>{if(e.detail===0)accelerate();});
