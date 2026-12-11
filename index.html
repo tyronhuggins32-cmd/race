@@ -43,15 +43,15 @@ h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;
 </head>
 <body>
 <main class="wrap">
-<header><div class="brand">R<span>A</span>CE.</div><div class="pill">ARCADE SPRINT • 5 RACERS</div></header>
-<section class="hero"><div class="eyebrow">READY. SET. TAP.</div><h1>BUILT FOR<br>THE FINISH.</h1><p class="sub">Five cars. One track. Keep tapping to take the lead.</p></section>
+<header><div class="brand">R<span>A</span>CE.</div><div class="pill">LONG CIRCUIT • 5 RACERS</div></header>
+<section class="hero"><div class="eyebrow">READY. SET. TAP.</div><h1>BUILT FOR<br>THE FINISH.</h1><p class="sub">Five custom rides. A longer circuit. Keep tapping to take the lead.</p></section>
 <section class="stats" aria-live="polite">
  <div class="stat"><small>YOUR SPEED</small><strong id="speed">0 <small style="display:inline;color:#9aa5b5;font-size:10px">KM/H</small></strong></div>
  <div class="stat"><small>POSITION</small><strong id="position">5<span style="font-size:12px;color:#9aa5b5"> / 5</span></strong></div>
  <div class="stat"><small>RACE</small><strong id="progress">0%</strong></div>
 </section>
 <section class="track-shell" aria-label="Five-car race track">
- <div class="track-top"><span>SPRINT CIRCUIT 01</span><span id="status">WAITING FOR YOU</span></div>
+ <div class="track-top"><span>GRAND TOUR • CIRCUIT 01</span><span id="status">WAITING FOR YOU</span></div>
  <div class="track" id="track">
   <div class="finish"></div><div class="finish-label">FINISH</div>
   <div class="lane"><span class="lane-label">01 • PLAYER</span><div class="car" id="car0"></div><span class="car-name">YOU • VOLT</span></div>
@@ -60,20 +60,32 @@ h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;
   <div class="lane"><span class="lane-label">04 • RIVAL</span><div class="car" id="car3"></div><span class="car-name">GHOST</span></div>
   <div class="lane"><span class="lane-label">05 • RIVAL</span><div class="car" id="car4"></div><span class="car-name">TURBO</span></div>
  </div>
- <div class="race-foot"><span>● LIVE RACE</span><span>FIRST TO THE LINE WINS</span></div>
+ <div class="race-foot"><span>● LIVE RACE</span><span>LONG DISTANCE • FIRST TO FINISH WINS</span></div>
 </section>
 <div class="controls">
  <button class="tap" id="tap" type="button">TAP TO ACCELERATE <small>KEEP TAPPING • DON'T LET UP</small></button>
  <button class="secondary" id="restart" type="button">↻<br>RESET</button>
 </div>
 <div class="message" id="message" role="status">Tap the green button to launch your car.</div>
-<p class="hint">Your car accelerates with every tap. The other four racers have a mind of their own.</p>
+<p class="hint">Five different car builds. Keep tapping to build speed across the longer course.</p>
 </main>
 <script>
 (()=>{
+ const cars=Array.from({length:5},(_,i)=>document.getElementById('car'+i));
+ const models=[
+  // Volt: low electric hypercar
+  '<path d="M5 31 L13 23 30 20 45 9 Q51 5 78 8 L96 20 111 24 117 33 110 38 9 38Z"/><path d="M42 19 53 10 75 11 88 20Z" fill="#172633"/><path d="M18 27 34 25 42 28 16 30Z" fill="#eaffb2"/>',
+  // Blaze: classic wide-body muscle coupe
+  '<path d="M5 30 13 21 30 19 38 12 83 12 96 20 113 22 118 34 110 38 8 38Z"/><path d="M40 19 44 14 79 14 88 20Z" fill="#172633"/><path d="M9 25 25 24 30 28 9 29Z" fill="#fff"/>',
+  // Nitro: track-focused GT racer with rear wing
+  '<path d="M8 29 19 21 34 18 46 9 77 9 93 18 109 22 116 34 108 38 10 38Z"/><path d="M40 18 49 11 75 11 86 18Z" fill="#172633"/><path d="M91 12 112 12 114 16 91 16Z" fill="#172633"/><path d="M13 25 31 25 35 28 12 29Z" fill="#fff"/>',
+  // Ghost: sleek European supercar
+  '<path d="M4 31 15 24 32 21 48 8 Q57 4 77 8 L94 19 112 25 117 34 108 38 9 38Z"/><path d="M43 19 53 10 75 10 87 19Z" fill="#172633"/><path d="M12 27 27 25 33 28 11 30Z" fill="#fff"/>',
+  // Turbo: compact rally hatchback
+  '<path d="M8 30 14 20 29 18 35 8 81 8 93 19 109 23 116 34 108 38 9 38Z"/><path d="M39 18 42 10 76 10 86 19Z" fill="#172633"/><path d="M12 25 28 24 32 28 10 29Z" fill="#fff"/>'
+ ];
  const colors=['#c7ff42','#ff624d','#5cb8ff','#c18bff','#ffbd4a'];
- const cars=colors.map((color,i)=>document.getElementById('car'+i));
- cars.forEach((el,i)=>{el.innerHTML='<svg viewBox="0 0 120 48" aria-hidden="true"><ellipse cx="60" cy="41" rx="47" ry="5" fill="#000" opacity=".35"/><path d="M10 30 L17 19 Q20 15 34 14 L47 5 Q52 2 72 4 L91 14 Q103 15 109 22 L114 31 L109 37 L12 37 Z" fill="'+color+'" stroke="#10151d" stroke-width="2"/><path d="M42 14 L51 7 Q55 5 70 7 L84 15 Z" fill="#172633"/><path d="M57 8 L56 15 L88 15 L75 7Z" fill="#8bd8ff" opacity=".65"/><path d="M15 27 L28 27 M98 27 L111 27" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="8" fill="#10151d"/><circle cx="32" cy="36" r="3.5" fill="#9aa5b5"/><circle cx="91" cy="36" r="8" fill="#10151d"/><circle cx="91" cy="36" r="3.5" fill="#9aa5b5"/></svg>';});
+ cars.forEach((el,i)=>{el.innerHTML='<svg viewBox="0 0 120 48" aria-hidden="true"><ellipse cx="60" cy="41" rx="48" ry="5" fill="#000" opacity=".38"/><g fill="'+colors[i]+'" stroke="#10151d" stroke-width="2" stroke-linejoin="round">'+models[i]+'</g><path d="M16 32 28 32 M96 32 110 32" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="31" cy="36" r="8" fill="#10151d"/><circle cx="31" cy="36" r="3.5" fill="#9aa5b5"/><circle cx="93" cy="36" r="8" fill="#10151d"/><circle cx="93" cy="36" r="3.5" fill="#9aa5b5"/></svg>';});
  const player={pos:0,speed:0};const rivals=[0,0,0,0];let started=false,ended=false,last=0,frame=0,raf=0;
  const track=document.getElementById('track'),tap=document.getElementById('tap'),speedEl=document.getElementById('speed'),positionEl=document.getElementById('position'),progressEl=document.getElementById('progress'),statusEl=document.getElementById('status'),messageEl=document.getElementById('message');
  const max=()=>Math.max(0,track.clientWidth-124);
@@ -82,11 +94,11 @@ h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;
  function finish(won){ended=true;started=false;statusEl.textContent='RACE COMPLETE';messageEl.textContent=won?'🏆 YOU WON THE RACE!':'PHOTO FINISH! A rival got there first.';tap.disabled=true;tap.classList.remove('pressed');}
  function tick(t){if(!started||ended)return;let dt=Math.min((t-last)/1000,.05);last=t;frame+=dt;
   // AI racers use slightly different pace curves so every race has different leaders.
-  rivals.forEach((p,i)=>{let pace=[.105,.119,.098,.112][i];let burst=(Math.sin(frame*(.75+i*.17)+i*2.3)+1)*.018;let surge=Math.random()<.012?Math.random()*.055:0;rivals[i]=Math.min(1,p+(pace+burst+surge)*dt);});
-  player.pos=Math.min(1,player.pos+player.speed*dt);player.speed=Math.max(.12,player.speed-.035*dt);
+  rivals.forEach((p,i)=>{let pace=[.035,.040,.033,.038][i];let burst=(Math.sin(frame*(.75+i*.17)+i*2.3)+1 )*.007;let surge=Math.random()<.012?Math.random()*.018:0;rivals[i]=Math.min(1,p+(pace+burst+surge)*dt);});
+  player.pos=Math.min(1,player.pos+player.speed*dt*.38);player.speed=Math.max(.12,player.speed-.018*dt);
   render();if(player.pos>=1||Math.max(...rivals)>=1){finish(player.pos>=Math.max(...rivals));return;}raf=requestAnimationFrame(tick);
  }
- function accelerate(){if(ended)return;if(!started){started=true;last=performance.now();statusEl.textContent='RACING';messageEl.textContent='Keep tapping! Build your speed.';raf=requestAnimationFrame(tick);}player.speed=Math.min(.8,player.speed+.075);player.pos=Math.min(1,player.pos+.004);render();}
+ function accelerate(){if(ended)return;if(!started){started=true;last=performance.now();statusEl.textContent='RACING';messageEl.textContent='Keep tapping! Build your speed.';raf=requestAnimationFrame(tick);}player.speed=Math.min(.8,player.speed+.075);player.pos=Math.min(1,player.pos+.0015);render();}
  tap.addEventListener('pointerdown',e=>{e.preventDefault();tap.classList.add('pressed');accelerate();});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>tap.addEventListener(ev,()=>tap.classList.remove('pressed')));
  tap.addEventListener('click',e=>{if(e.detail===0)accelerate();});
