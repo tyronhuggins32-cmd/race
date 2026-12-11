@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10151d">
+<title>RACE — Tap to Win</title>
+<style>
+:root{color-scheme:dark;--lime:#c7ff42;--muted:#9aa5b5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;background:#10151d;color:#f5f7fb;overflow-x:hidden;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% -25%,#344456 0,#182330 45%,#0d1219 100%);min-height:100dvh}
+.wrap{width:min(100%,1000px);margin:auto;padding:18px 16px 30px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-size:25px;font-weight:1000;letter-spacing:.16em}.brand span{color:var(--lime)}
+.pill{border:1px solid #ffffff20;background:#ffffff0a;color:#dce5ed;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.hero{text-align:center;margin:12px 0 20px}.eyebrow{color:var(--lime);font-size:11px;font-weight:900;letter-spacing:.24em}
+h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:8px 0;font-weight:1000;letter-spacing:-.055em}.sub{margin:10px auto 0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0 14px}
+.stat{background:#ffffff09;border:1px solid #ffffff12;border-radius:14px;padding:11px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;font-weight:900}.stat strong{display:block;font-size:22px;margin-top:3px;font-variant-numeric:tabular-nums}
+.track-shell{position:relative;border:1px solid #ffffff18;border-radius:20px;overflow:hidden;background:#202a34;box-shadow:0 20px 60px #0008}
+.track-top{height:29px;background:#121a22;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#aeb9c5;font-size:10px;font-weight:900;letter-spacing:.12em}
+.track{position:relative;padding:12px 12px 18px;background:linear-gradient(90deg,#29343e,#35414b 48%,#29343e);overflow:hidden}
+.track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 48px,#ffffff08 49px 50px);pointer-events:none}
+.lane{height:72px;position:relative;border-bottom:2px dashed #ffffff30;display:flex;align-items:center;padding:0 10px;z-index:1}
+.lane:last-child{border-bottom:0}
+.lane-label{position:absolute;left:8px;top:4px;font-size:8px;color:#d3dbe2a0;font-weight:900;letter-spacing:.13em}
+.car{position:absolute;left:8px;top:22px;width:78px;height:33px;transition:none;filter:drop-shadow(0 5px 3px #0008);will-change:left}
+.car svg{width:100%;height:100%;overflow:visible}
+.car-name{position:absolute;left:92px;top:29px;font-size:10px;color:#e1e7ec;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.finish{position:absolute;right:16px;top:0;bottom:0;width:12px;z-index:2;background:repeating-conic-gradient(#f7f7f7 0 25%,#171b20 0 50%) 0/12px 12px;box-shadow:0 0 20px #fff5}
+.finish-label{position:absolute;right:11px;top:4px;transform:translateX(100%);font-size:8px;color:#fff;font-weight:900;writing-mode:vertical-rl;letter-spacing:.14em}
+.race-foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111922;color:#aab5c0;font-size:10px;font-weight:800;letter-spacing:.09em}
+.controls{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:14px;align-items:stretch}
+.tap{border:0;border-radius:18px;background:linear-gradient(135deg,#d5ff69,#a9ee28);color:#14200b;font-size:18px;font-weight:1000;letter-spacing:.04em;min-height:88px;padding:14px;box-shadow:0 6px 0 #6c9d15,0 12px 25px #a9ee2825;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action: manipulation}
+.tap:active,.tap.pressed{transform:translateY(4px);box-shadow:0 2px 0 #6c9d15,0 5px 14px #a9ee2825}
+.tap small{display:block;font-size:10px;letter-spacing:.15em;margin-top:5px;opacity:.7}
+.secondary{border:1px solid #ffffff22;background:#ffffff0b;color:#f0f4f7;border-radius:16px;padding:0 18px;font-weight:900;cursor:pointer}
+.hint{text-align:center;color:#929eaa;font-size:11px;margin:14px 0 0}
+.message{min-height:26px;text-align:center;color:var(--lime);font-weight:900;font-size:13px;margin-top:10px}
+@media(min-width:700px){.wrap{padding-top:28px}.lane{height:84px}.car{width:94px;height:39px;top:23px}.car-name{left:116px;top:31px}.track{padding:14px 18px 20px}}
+@media(max-width:390px){.lane{height:63px}.car{width:67px}.car-name{left:80px;font-size:9px}.tap{min-height:82px;font-size:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand">R<span>A</span>CE.</div><div class="pill">ARCADE SPRINT • 5 RACERS</div></header>
+<section class="hero"><div class="eyebrow">READY. SET. TAP.</div><h1>BUILT FOR<br>THE FINISH.</h1><p class="sub">Five cars. One track. Keep tapping to take the lead.</p></section>
+<section class="stats" aria-live="polite">
+ <div class="stat"><small>YOUR SPEED</small><strong id="speed">0 <small style="display:inline;color:#9aa5b5;font-size:10px">KM/H</small></strong></div>
+ <div class="stat"><small>POSITION</small><strong id="position">5<span style="font-size:12px;color:#9aa5b5"> / 5</span></strong></div>
+ <div class="stat"><small>RACE</small><strong id="progress">0%</strong></div>
+</section>
+<section class="track-shell" aria-label="Five-car race track">
+ <div class="track-top"><span>SPRINT CIRCUIT 01</span><span id="status">WAITING FOR YOU</span></div>
+ <div class="track" id="track">
+  <div class="finish"></div><div class="finish-label">FINISH</div>
+  <div class="lane"><span class="lane-label">01 • PLAYER</span><div class="car" id="car0"></div><span class="car-name">YOU • VOLT</span></div>
+  <div class="lane"><span class="lane-label">02 • RIVAL</span><div class="car" id="car1"></div><span class="car-name">BLAZE</span></div>
+  <div class="lane"><span class="lane-label">03 • RIVAL</span><div class="car" id="car2"></div><span class="car-name">NITRO</span></div>
+  <div class="lane"><span class="lane-label">04 • RIVAL</span><div class="car" id="car3"></div><span class="car-name">GHOST</span></div>
+  <div class="lane"><span class="lane-label">05 • RIVAL</span><div class="car" id="car4"></div><span class="car-name">TURBO</span></div>
+ </div>
+ <div class="race-foot"><span>● LIVE RACE</span><span>FIRST TO THE LINE WINS</span></div>
+</section>
+<div class="controls">
+ <button class="tap" id="tap" type="button">TAP TO ACCELERATE <small>KEEP TAPPING • DON'T LET UP</small></button>
+ <button class="secondary" id="restart" type="button">↻<br>RESET</button>
+</div>
+<div class="message" id="message" role="status">Tap the green button to launch your car.</div>
+<p class="hint">Your car accelerates with every tap. The other four racers have a mind of their own.</p>
+</main>
+<script>
+(()=>{
+ const colors=['#c7ff42','#ff624d','#5cb8ff','#c18bff','#ffbd4a'];
+ const cars=colors.map((color,i)=>document.getElementById('car'+i));
+ cars.forEach((el,i)=>{el.innerHTML='<svg viewBox="0 0 120 48" aria-hidden="true"><ellipse cx="60" cy="41" rx="47" ry="5" fill="#000" opacity=".35"/><path d="M10 30 L17 19 Q20 15 34 14 L47 5 Q52 2 72 4 L91 14 Q103 15 109 22 L114 31 L109 37 L12 37 Z" fill="'+color+'" stroke="#10151d" stroke-width="2"/><path d="M42 14 L51 7 Q55 5 70 7 L84 15 Z" fill="#172633"/><path d="M57 8 L56 15 L88 15 L75 7Z" fill="#8bd8ff" opacity=".65"/><path d="M15 27 L28 27 M98 27 L111 27" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="8" fill="#10151d"/><circle cx="32" cy="36" r="3.5" fill="#9aa5b5"/><circle cx="91" cy="36" r="8" fill="#10151d"/><circle cx="91" cy="36" r="3.5" fill="#9aa5b5"/></svg>';});
+ const player={pos:0,speed:0};const rivals=[0,0,0,0];let started=false,ended=false,last=0,frame=0,raf=0;
+ const track=document.getElementById('track'),tap=document.getElementById('tap'),speedEl=document.getElementById('speed'),positionEl=document.getElementById('position'),progressEl=document.getElementById('progress'),statusEl=document.getElementById('status'),messageEl=document.getElementById('message');
+ const max=()=>Math.max(0,track.clientWidth-124);
+ function render(){const m=max();cars[0].style.left=(8+player.pos*m)+'px';rivals.forEach((p,i)=>cars[i+1].style.left=(8+p*m)+'px');speedEl.innerHTML=Math.round(player.speed*220)+' <small style="display:inline;color:#9aa5b5;font-size:10px">KM/H</small>';let rank=1+rivals.filter(p=>p>player.pos).length;positionEl.innerHTML=rank+'<span style="font-size:12px;color:#9aa5b5"> / 5</span>';progressEl.textContent=Math.floor(player.pos*100)+'%';}
+ function reset(){cancelAnimationFrame(raf);player.pos=0;player.speed=0;rivals.fill(0);started=false;ended=false;last=0;frame=0;statusEl.textContent='WAITING FOR YOU';messageEl.textContent='Tap the green button to launch your car.';tap.disabled=false;tap.classList.remove('pressed');render();}
+ function finish(won){ended=true;started=false;statusEl.textContent='RACE COMPLETE';messageEl.textContent=won?'🏆 YOU WON THE RACE!':'PHOTO FINISH! A rival got there first.';tap.disabled=true;tap.classList.remove('pressed');}
+ function tick(t){if(!started||ended)return;let dt=Math.min((t-last)/1000,.05);last=t;frame+=dt;
+  // AI racers use slightly different pace curves so every race has different leaders.
+  rivals.forEach((p,i)=>{let pace=[.105,.119,.098,.112][i];let burst=(Math.sin(frame*(.75+i*.17)+i*2.3)+1)*.018;let surge=Math.random()<.012?Math.random()*.055:0;rivals[i]=Math.min(1,p+(pace+burst+surge)*dt);});
+  player.pos=Math.min(1,player.pos+player.speed*dt);player.speed=Math.max(.12,player.speed-.035*dt);
+  render();if(player.pos>=1||Math.max(...rivals)>=1){finish(player.pos>=Math.max(...rivals));return;}raf=requestAnimationFrame(tick);
+ }
+ function accelerate(){if(ended)return;if(!started){started=true;last=performance.now();statusEl.textContent='RACING';messageEl.textContent='Keep tapping! Build your speed.';raf=requestAnimationFrame(tick);}player.speed=Math.min(.8,player.speed+.075);player.pos=Math.min(1,player.pos+.004);render();}
+ tap.addEventListener('pointerdown',e=>{e.preventDefault();tap.classList.add('pressed');accelerate();});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>tap.addEventListener(ev,()=>tap.classList.remove('pressed')));
+ tap.addEventListener('click',e=>{if(e.detail===0)accelerate();});
+ document.getElementById('restart').addEventListener('click',reset);
+ window.addEventListener('resize',render);reset();
+})();
+</script>
+</body>
+</html>
